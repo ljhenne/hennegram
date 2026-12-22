@@ -29,11 +29,15 @@ Portable Docker containers keep local development and production aligned without
 
 ### Deploying to Cloud Run
 
-Only the shared Cloud SQL instance (`ljhenne-db` / `ljhenne-shared-pg`) is managed outside this repo (in `ljhenne/infra`). Everything Hennegram-specific is handled by `./scripts/deploy.sh`:
+Only the shared Cloud SQL instance (`ljhenne-db` / `ljhenne-shared-pg`) is managed outside this repo (in `ljhenne/infra`). Everything Hennegram-specific is handled by `./scripts/deploy.sh` (see the script for exact CLI flags and overrides):
 
-- Ensures the logical `hennegram` database and `hennegram_app` user exist on the shared Cloud SQL instance.
-- Enables required APIs in the `hennegram` GCP project, creates the `hennegram-runner` service account, grants cross-project `roles/cloudsql.client` on `ljhenne-db`, writes `DATABASE_URL` (Cloud SQL Unix socket) to Secret Manager, and grants `roles/secretmanager.secretAccessor`.
-- Builds and deploys the repo root via `gcloud run deploy --source` (`--min-instances=0`, `--max-instances=1`, `--memory=512Mi`, `--allow-unauthenticated`), running `alembic upgrade head` on container startup.
+- **Database:** Ensures the logical `hennegram` database and `hennegram_app` user exist on the shared Cloud SQL instance.
+- **Project & IAM:**
+  - Enables required GCP APIs in the `hennegram` project.
+  - Creates the dedicated `hennegram-runner` runtime service account.
+  - Grants cross-project Cloud SQL access on `ljhenne-db` and Secret Manager read access for `DATABASE_URL`.
+- **Secrets:** Stores `DATABASE_URL` (Cloud SQL Unix socket connection) in Secret Manager.
+- **Runtime:** Builds and deploys the container from the repo root to Cloud Run, running Alembic migrations on startup.
 
 Preview without mutating GCP:
 
@@ -41,7 +45,7 @@ Preview without mutating GCP:
 ./scripts/deploy.sh --dry-run
 ```
 
-Deploy (or rotate the database password and Secret Manager version with `ROTATE_DB_PASS=1`):
+Deploy (or rotate the database password with `ROTATE_DB_PASS=1`):
 
 ```bash
 ./scripts/deploy.sh
