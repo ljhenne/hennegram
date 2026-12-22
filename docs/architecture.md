@@ -29,9 +29,14 @@ Portable Docker containers keep local development and production aligned without
 
 ### Deploying to Cloud Run
 
-Only the shared Cloud SQL instance (`ljhenne-db` / `ljhenne-shared-pg`) is managed outside this repo (in `ljhenne/infra`). Everything Hennegram-specific is handled by `./scripts/deploy.sh`:
+Production deployment separates app-agnostic shared infrastructure from plug-and-play per-app ownership:
 
-- Ensures the logical `hennegram` database and `hennegram_app` user exist on the shared Cloud SQL instance.
+- **Shared infrastructure (`ljhenne/infra`, app-agnostic):** Owns only the reusable Cloud SQL PostgreSQL instance (`ljhenne-db` / `ljhenne-shared-pg`). It holds no app-specific schemas, roles, secrets, or services.
+- **App-specific setup & deployment (this repo, plug-and-play per app):** Hennegram is the first of potentially several independent apps attaching to that shared instance. Each app owns its own GCP project, logical database, database role, Secret Manager secret, runtime service account, and deploy script.
+
+Running `./scripts/deploy.sh` handles everything Hennegram-specific end to end:
+
+- Ensures the logical `hennegram` database and `hennegram_app` role exist on `ljhenne-db` / `ljhenne-shared-pg`.
 - Enables required APIs in the `hennegram` GCP project, creates the `hennegram-runner` service account, grants cross-project `roles/cloudsql.client` on `ljhenne-db`, writes `DATABASE_URL` (Cloud SQL Unix socket) to Secret Manager, and grants `roles/secretmanager.secretAccessor`.
 - Builds and deploys the repo root via `gcloud run deploy --source` (`--min-instances=0`, `--max-instances=1`, `--memory=512Mi`, `--allow-unauthenticated`), running `alembic upgrade head` on container startup.
 
