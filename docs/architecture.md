@@ -39,10 +39,10 @@ Only the shared Cloud SQL instance (`ljhenne-db` / `ljhenne-shared-pg`) is manag
 - **Secrets:** Stores `DATABASE_URL` (Cloud SQL Unix socket connection) in Secret Manager.
 - **Runtime:** Builds and deploys the container from the repo root to Cloud Run, running Alembic migrations on startup.
 
-Preview without mutating GCP:
+Inspect usage and overrides (non-secret defaults live in `scripts/deploy.env.default`):
 
 ```bash
-./scripts/deploy.sh --dry-run
+./scripts/deploy.sh --help
 ```
 
 Deploy (or rotate the database password with `ROTATE_DB_PASS=1`):
