@@ -27,6 +27,26 @@ Portable Docker containers keep local development and production aligned without
 - **Cloud SQL Postgres:** Monthly cost floor is accepted because Cloud Run's local filesystem is ephemeral and Postgres remains portable across clouds and self-hosting.
 - **Media storage (`StorageBackend`):** Introduced in Slice 2 (photo uploads) behind a small `StorageBackend` interface so local disk / MinIO in dev and GCS in prod are cleanly swappable.
 
+### Deploying to Cloud Run
+
+Only the shared Cloud SQL instance (`ljhenne-db` / `ljhenne-shared-pg`) is managed outside this repo (in `ljhenne/infra`). Everything Hennegram-specific is handled by `./scripts/deploy.sh`:
+
+- Ensures the logical `hennegram` database and `hennegram_app` user exist on the shared Cloud SQL instance.
+- Enables required APIs in the `hennegram` GCP project, creates the `hennegram-runner` service account, grants cross-project `roles/cloudsql.client` on `ljhenne-db`, writes `DATABASE_URL` (Cloud SQL Unix socket) to Secret Manager, and grants `roles/secretmanager.secretAccessor`.
+- Builds and deploys the repo root via `gcloud run deploy --source` (`--min-instances=0`, `--max-instances=1`, `--memory=512Mi`, `--allow-unauthenticated`), running `alembic upgrade head` on container startup.
+
+Preview without mutating GCP:
+
+```bash
+./scripts/deploy.sh --dry-run
+```
+
+Deploy (or rotate the database password and Secret Manager version with `ROTATE_DB_PASS=1`):
+
+```bash
+./scripts/deploy.sh
+```
+
 ## Privacy & Data Handling
 
 Aligned with [Engineering Philosophy](./philosophy.md):
