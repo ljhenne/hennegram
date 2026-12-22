@@ -303,8 +303,18 @@ def test_html_home_page_auth_flow(client: TestClient) -> None:
     logged_out = client.get("/")
     assert logged_out.status_code == 200
     assert "text/html" in logged_out.headers["content-type"]
+    assert "/static/styles.css" in logged_out.text
+    assert "/static/auth.js" in logged_out.text
     assert 'id="login-form"' in logged_out.text
     assert 'id="register-form"' in logged_out.text
+
+    css_resp = client.get("/static/styles.css")
+    assert css_resp.status_code == 200
+    assert "text/css" in css_resp.headers["content-type"]
+
+    js_resp = client.get("/static/auth.js")
+    assert js_resp.status_code == 200
+    assert "javascript" in js_resp.headers["content-type"]
 
     reg = client.post(
         "/auth/register",

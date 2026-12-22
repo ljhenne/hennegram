@@ -1,0 +1,36 @@
+body {
+  font-family: system-ui, -apple-system, sans-serif;
+  max-width: 420px;
+  margin: 3rem auto;
+  padding: 0 1rem;
+  line-height: 1.5;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 2rem;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-weight: 500;
+}
+
+input,
+button {
+  font: inherit;
+  padding: 0.5rem 0.65rem;
+}
+
+button {
+  cursor: pointer;
+}
+
+.error {
+  color: #b00020;
+  min-height: 1.5rem;
+}
