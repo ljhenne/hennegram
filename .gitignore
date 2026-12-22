@@ -20,6 +20,7 @@ ENV/
 .env
 .env.*
 !.env.example
+scripts/deploy.env
 
 # Editors & IDEs
 .vscode/
