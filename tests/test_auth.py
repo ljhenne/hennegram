@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import os
+import threading
 import uuid
 from collections.abc import Generator
 from datetime import datetime, timedelta, timezone
@@ -16,6 +17,11 @@ from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
 import hennegram.models  # noqa: F401
+from hennegram.auth import (
+    _password_hash_semaphore,
+    hash_password,
+    verify_password,
+)
 from hennegram.db import Base, get_db
 from hennegram.main import app
 from hennegram.models import AuthIdentity, User
@@ -332,3 +338,28 @@ def test_html_home_page_auth_flow(client: TestClient) -> None:
     after_logout = client.get("/")
     assert after_logout.status_code == 200
     assert 'id="login-form"' in after_logout.text
+
+
+def test_home_page_uses_relative_static_urls_behind_https_proxy(
+    db_session: DbSession,
+) -> None:
+    with TestClient(app, base_url="http://testserver") as http_client:
+        response = http_client.get("/", headers={"X-Forwarded-Proto": "https"})
+
+    assert response.status_code == 200
+    assert 'href="/static/styles.css"' in response.text
+    assert 'src="/static/auth.js"' in response.text
+    assert "http://testserver/static/" not in response.text
+
+
+def test_password_hashing_uses_bounded_concurrency() -> None:
+    assert isinstance(_password_hash_semaphore, threading.Semaphore)
+    assert _password_hash_semaphore.acquire(blocking=False) is True
+    assert _password_hash_semaphore.acquire(blocking=False) is True
+    assert _password_hash_semaphore.acquire(blocking=False) is False
+    _password_hash_semaphore.release()
+    _password_hash_semaphore.release()
+
+    hashed = hash_password("strong-password-1")
+    assert verify_password("strong-password-1", hashed) is True
+    assert verify_password("wrong-password", hashed) is False

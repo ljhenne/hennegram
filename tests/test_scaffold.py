@@ -1,8 +1,14 @@
+from pathlib import Path
+
+import pytest
+from alembic import command
+from alembic.config import Config
 from fastapi.testclient import TestClient
 from sqlalchemy import CheckConstraint, UniqueConstraint
 
 import hennegram.models  # noqa: F401
-from hennegram.db import Base
+from hennegram.config import settings
+from hennegram.db import Base, engine
 from hennegram.main import app
 
 
@@ -54,3 +60,28 @@ def test_auth_schema_metadata() -> None:
         if isinstance(c, UniqueConstraint)
     }
     assert session_uniques["uq_sessions_token_hash"] == ("token_hash",)
+
+
+def test_db_engine_pool_configuration() -> None:
+    assert engine.pool.size() == 2
+    assert engine.pool._max_overflow == 3
+    assert engine.pool._recycle == 1800
+    assert engine.pool._pre_ping is True
+
+
+def test_alembic_offline_accepts_percent_encoded_database_url(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    monkeypatch.setattr(
+        settings,
+        "database_url",
+        "postgresql+psycopg://user:p%40ss%25word@localhost:5432/hennegram",
+    )
+    repo_root = Path(__file__).resolve().parent.parent
+    alembic_cfg = Config(str(repo_root / "alembic.ini"))
+    alembic_cfg.set_main_option("script_location", str(repo_root / "migrations"))
+
+    command.upgrade(alembic_cfg, "head", sql=True)
+
+    assert "CREATE TABLE users" in capsys.readouterr().out

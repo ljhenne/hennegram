@@ -50,13 +50,14 @@ elif [[ "$ROTATE_DB_PASS" == "1" ]]; then
 elif [[ -z "$secret_ver" ]]; then
   read -rsp "Existing password for $DB_USER (hidden; or re-run with ROTATE_DB_PASS=1): " db_pass
   echo
-  [[ -n "$db_pass" && "$db_pass" != *%* ]] || { echo "Error: password must be non-empty and must not contain '%'." >&2; exit 1; }
+  [[ -n "$db_pass" ]] || { echo "Error: password must be non-empty." >&2; exit 1; }
 fi
 
 if [[ -n "$db_pass" ]]; then
-  printf '%s' "postgresql+psycopg://${DB_USER}:${db_pass}@/${DB_NAME}?host=/cloudsql/${CONNECTION_NAME}" \
+  encoded_pass="$(printf '%s' "$db_pass" | python3 -c "import sys, urllib.parse; sys.stdout.write(urllib.parse.quote(sys.stdin.read(), safe=''))")"
+  printf '%s' "postgresql+psycopg://${DB_USER}:${encoded_pass}@/${DB_NAME}?host=/cloudsql/${CONNECTION_NAME}" \
     | gcloud secrets versions add "$SECRET_NAME" --project="$PROJECT_ID" --data-file=-
-  unset db_pass
+  unset db_pass encoded_pass
 fi
 
 gcloud iam service-accounts describe "$SA_EMAIL" --project="$PROJECT_ID" >/dev/null 2>&1 \
