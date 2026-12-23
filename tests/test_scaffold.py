@@ -17,6 +17,8 @@ def test_auth_schema_metadata() -> None:
     assert set(Base.metadata.tables.keys()) == {"users", "auth_identities", "sessions"}
 
     users = Base.metadata.tables["users"]
+    assert users.c.is_admin.nullable is False
+    assert users.c.is_admin.server_default is not None
     users_indexes = {idx.name: idx for idx in users.indexes}
     assert "ix_users_username_lower" in users_indexes
     assert users_indexes["ix_users_username_lower"].unique is True

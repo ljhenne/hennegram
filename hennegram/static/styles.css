@@ -34,3 +34,57 @@ button {
   color: #b00020;
   min-height: 1.5rem;
 }
+
+.admin-page {
+  max-width: 1080px;
+}
+
+.admin-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.admin-header h1 {
+  margin-bottom: 0.25rem;
+}
+
+.muted {
+  color: #555;
+  margin: 0;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.925rem;
+}
+
+.admin-table th,
+.admin-table td {
+  text-align: left;
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid #ddd;
+  white-space: nowrap;
+}
+
+.admin-table th {
+  font-weight: 600;
+  border-bottom: 2px solid #bbb;
+}
+
+.admin-table .mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.85rem;
+}
+
+.admin-table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
