@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import re
 import secrets
+import threading
 import uuid
 from datetime import datetime, timedelta, timezone
 from typing import Literal
@@ -25,6 +26,7 @@ LOCAL_PASSWORD_PROVIDER = "local_password"
 USERNAME_PATTERN = re.compile(r"^[A-Za-z0-9_.-]+$")
 
 password_hasher = PasswordHash((Argon2Hasher(),))
+_password_hash_semaphore = threading.Semaphore(2)
 _dummy_password_hash: str | None = None
 
 router = APIRouter()
@@ -33,16 +35,18 @@ router = APIRouter()
 def _get_dummy_password_hash() -> str:
     global _dummy_password_hash
     if _dummy_password_hash is None:
-        _dummy_password_hash = password_hasher.hash("hennegram-dummy-password")
+        _dummy_password_hash = hash_password("hennegram-dummy-password")
     return _dummy_password_hash
 
 
 def hash_password(password: str) -> str:
-    return password_hasher.hash(password)
+    with _password_hash_semaphore:
+        return password_hasher.hash(password)
 
 
 def verify_password(password: str, secret_hash: str) -> bool:
-    return password_hasher.verify(password, secret_hash)
+    with _password_hash_semaphore:
+        return password_hasher.verify(password, secret_hash)
 
 
 def generate_session_token() -> str:
