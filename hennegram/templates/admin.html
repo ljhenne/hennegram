@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin — Hennegram</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body class="admin-page">
+  <header class="admin-header">
+    <div>
+      <h1>Admin — Users</h1>
+      <p class="muted">Signed in as <strong>{{ admin_user.username }}</strong></p>
+    </div>
+    <a href="/">Home</a>
+  </header>
+
+  <main class="table-wrap">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th scope="col">ID</th>
+          <th scope="col">Username</th>
+          <th scope="col">Display Name</th>
+          <th scope="col">Created At</th>
+          <th scope="col">Last Login</th>
+          <th scope="col" class="num">Active Sessions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for user in users %}
+        <tr>
+          <td class="mono">{{ user.id }}</td>
+          <td>{{ user.username }}</td>
+          <td>{{ user.display_name }}</td>
+          <td class="mono">{{ user.created_at }}</td>
+          <td class="mono">{{ user.last_login }}</td>
+          <td class="num">{{ user.active_session_count }}</td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="6" class="muted">No users found.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </main>
+</body>
+</html>

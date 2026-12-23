@@ -108,6 +108,7 @@ def test_register_creates_user_identity_and_hashed_session(
     db_session.expire_all()
     user = db_session.scalar(select(User).where(User.id == user_id))
     assert user is not None
+    assert user.is_admin is False
 
     identity = db_session.scalar(
         select(AuthIdentity).where(AuthIdentity.user_id == user_id)
